@@ -12,7 +12,7 @@ The server uses port 3000 by default and respects `PORT` when set.
 Telegram posts directly to the `telegram` webhook in Trigger.dev Production.
 Trigger.dev verifies `X-Telegram-Bot-Api-Secret-Token`, deduplicates identical
 deliveries, and routes text, photo, and document messages to `telegram-agent`.
-The agent replies with GPT-6.1 Terra through the Telegram Bot API.
+The agent replies with GPT-6.2 Sol through the Telegram Bot API.
 
 The agent uses Trigger.dev's default transcript storage. Trigger.dev saves
 messages and replies in managed object storage for each Telegram chat and
