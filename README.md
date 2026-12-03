@@ -9,25 +9,41 @@ The server uses port 3000 by default and respects `PORT` when set.
 
 ## Telegram webhook
 
-`POST /telegram/webhook` checks `TELEGRAM_SECRET_TOKEN` and uses Vercel AI SDK
-to generate a GPT-6 Luna reply for each incoming text message. Set
-`OPENAI_API_KEY` in the server environment. The dev and start scripts load
-`.env` when present.
+Telegram posts directly to the `telegram` webhook in Trigger.dev Production.
+Trigger.dev verifies `X-Telegram-Bot-Api-Secret-Token`, deduplicates identical
+deliveries, and routes text messages to `telegram-agent`. The agent replies
+with GPT-6 Luna through the Telegram Bot API.
 
-Once the app is reachable over public HTTPS, register its webhook from the
-project directory using `TELEGRAM_BOT_TOKEN` and `TELEGRAM_SECRET_TOKEN`.
-Replace `https://your-app.example` with the app's public origin.
+The agent uses Trigger.dev's default transcript storage. Trigger.dev saves
+messages and replies in managed object storage for each Telegram chat and
+topic. A new run can reload the conversation and use it to answer follow-up
+questions. The Telegram feature requires no application database.
+
+To set up the webhook, add `OPENAI_API_KEY` and `TELEGRAM_BOT_TOKEN` to
+Trigger.dev Production, deploy, then set the webhook's signing secret from the
+local `TELEGRAM_SECRET_TOKEN`.
 
 ```sh
-node --env-file-if-exists=.env --input-type=module - https://your-app.example <<'NODE'
+pnpm dlx trigger.dev@4.9.1 deploy --env prod
+pnpm dlx trigger.dev@4.9.1 webhooks set-secret telegram --env prod --from-env TELEGRAM_SECRET_TOKEN
+```
+
+Copy the full webhook URL from **Webhooks → telegram** in Trigger.dev
+Production and pass it to the registration command.
+
+```sh
+node --env-file-if-exists=.env --input-type=module - "$TRIGGER_TELEGRAM_WEBHOOK_URL" <<'NODE'
 const { TELEGRAM_BOT_TOKEN: token, TELEGRAM_SECRET_TOKEN: secret } = process.env
 if (!token || !secret) throw new Error('Telegram credentials are required')
+
+const url = new URL(process.argv[2])
+if (url.protocol !== 'https:') throw new Error('A public HTTPS webhook URL is required')
 
 const response = await fetch(`https://api.telegram.org/bot${token}/setWebhook`, {
   method: 'POST',
   headers: { 'Content-Type': 'application/json' },
   body: JSON.stringify({
-    url: new URL('/telegram/webhook', process.argv[2]).href,
+    url: url.href,
     secret_token: secret,
     allowed_updates: ['message'],
   }),

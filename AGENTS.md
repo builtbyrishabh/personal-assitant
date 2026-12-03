@@ -3,3 +3,7 @@
 
 This project has Trigger.dev agent skills installed in `.agents/skills/`. Before writing or changing Trigger.dev code (background tasks, scheduled tasks, realtime, or chat.agent AI agents), load the most relevant skill: `trigger-authoring-chat-agent`, `trigger-authoring-tasks`, `trigger-chat-agent-advanced`, `trigger-cost-savings`, `trigger-getting-started`, `trigger-realtime-and-frontend`.
 <!-- TRIGGER.DEV SKILLS END -->
+
+## Railway environment variables
+
+Exclude `TRIGGER_SECRET_KEY` from Railway environment variable syncs. Railway Production uses its own Trigger.dev key, and the local `.env` key is scoped to Trigger.dev Development.
