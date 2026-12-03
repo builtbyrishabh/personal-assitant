@@ -1,0 +1,4 @@
+[mcp_servers.trigger]
+command = "npx"
+args = ["--yes", "trigger.dev@4.9.1", "mcp", "--project-ref", "proj_uhrfgiqvjzvkacglizng"]
+startup_timeout_sec = 30
