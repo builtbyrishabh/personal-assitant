@@ -9,9 +9,10 @@ The server uses port 3000 by default and respects `PORT` when set.
 
 ## Telegram webhook
 
-`POST /telegram/webhook` checks `TELEGRAM_SECRET_TOKEN` and replies `recieved`
-in the chat for each incoming message. The dev and start scripts load `.env`
-when present.
+`POST /telegram/webhook` checks `TELEGRAM_SECRET_TOKEN` and uses Vercel AI SDK
+to generate a GPT-6 Luna reply for each incoming text message. Set
+`OPENAI_API_KEY` in the server environment. The dev and start scripts load
+`.env` when present.
 
 Once the app is reachable over public HTTPS, register its webhook from the
 project directory using `TELEGRAM_BOT_TOKEN` and `TELEGRAM_SECRET_TOKEN`.
